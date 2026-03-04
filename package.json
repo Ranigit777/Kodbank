@@ -1,0 +1,15 @@
+{
+  "name": "kodbank-app",
+  "version": "1.0.0",
+  "description": "Simple banking demo with JWT auth, registration, login, and balance check.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "sqlite3": "^5.0.2"
+  }
+}

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>KodBank - User Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: radial-gradient(circle at top, #3d5afe, #1a237e 40%, #000016 90%);
+      color: #f5f5f5;
+    }
+    .dashboard {
+      position: relative;
+      background: rgba(5, 6, 30, 0.9);
+      padding: 2.5rem 2.75rem;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 520px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(26px);
+      z-index: 1;
+    }
+    h1 {
+      font-size: 1.9rem;
+      margin-bottom: 0.35rem;
+    }
+    p.subtitle {
+      font-size: 0.9rem;
+      color: #c3ccff;
+      margin-bottom: 1.9rem;
+    }
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin-bottom: 1.6rem;
+    }
+    button {
+      padding: 0.9rem 1.5rem;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #ffea00, #ff9100);
+      color: #1a1300;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.7);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.14s ease;
+    }
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.8);
+      filter: brightness(1.07);
+    }
+    button:active {
+      transform: translateY(0);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.7);
+    }
+    .hint {
+      font-size: 0.8rem;
+      color: #9ea7ff;
+    }
+    .message {
+      margin-top: 1.2rem;
+      min-height: 2.2rem;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #fff8e1;
+    }
+    .message span.amount {
+      font-size: 1.35rem;
+      color: #ffeb3b;
+      text-shadow: 0 0 22px rgba(255, 235, 59, 0.9);
+    }
+    .message.explode {
+      animation: pop 0.65s ease-out forwards;
+    }
+    @keyframes pop {
+      0% { transform: scale(0.92); opacity: 0; }
+      45% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .error {
+      margin-top: 1.1rem;
+      font-size: 0.86rem;
+      color: #ff8a80;
+    }
+    .confetti-piece {
+      position: fixed;
+      width: 10px;
+      height: 18px;
+      border-radius: 3px;
+      opacity: 0;
+      animation: fall 2.4s linear forwards;
+      z-index: 0;
+    }
+    @keyframes fall {
+      0% {
+        transform: translate3d(0, -120px, 0) rotateZ(0deg);
+        opacity: 0;
+      }
+      10% {
+        opacity: 1;
+      }
+      100% {
+        transform: translate3d(0, 110vh, 0) rotateZ(360deg);
+        opacity: 0;
+      }
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.8rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(33, 150, 243, 0.18);
+      color: #bbdefb;
+      border: 1px solid rgba(144, 202, 249, 0.4);
+      margin-bottom: 0.75rem;
+    }
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #4caf50;
+      box-shadow: 0 0 0 5px rgba(76, 175, 80, 0.25);
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard">
+    <div class="badge">
+      <span class="badge-dot"></span>
+      Logged in with secure token
+    </div>
+    <h1>Your KodBank dashboard</h1>
+    <p class="subtitle">Tap the button to check your live account balance with secure JWT verification.</p>
+    <div class="actions">
+      <button id="checkBalanceBtn">Check balance</button>
+      <span class="hint">We’ll verify your JWT, then reveal your funds with a little celebration.</span>
+    </div>
+    <div id="message" class="message"></div>
+    <div id="error" class="error"></div>
+  </div>
+
+  <script>
+    const checkBtn = document.getElementById('checkBalanceBtn');
+    const messageBox = document.getElementById('message');
+    const errorBox = document.getElementById('error');
+
+    function createConfettiBurst() {
+      const colors = ['#ffeb3b', '#ff9800', '#ff4081', '#7c4dff', '#40c4ff', '#69f0ae'];
+      const pieces = 80;
+      const centerX = window.innerWidth / 2;
+
+      for (let i = 0; i < pieces; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.background = color;
+
+        const spread = (Math.random() - 0.5) * 2 * 220;
+        const x = centerX + spread;
+        piece.style.left = x + 'px';
+        piece.style.top = '-40px';
+
+        const delay = Math.random() * 0.35;
+        const duration = 1.8 + Math.random() * 0.9;
+        piece.style.animationDelay = delay + 's';
+        piece.style.animationDuration = duration + 's';
+
+        document.body.appendChild(piece);
+
+        setTimeout(() => {
+          piece.remove();
+        }, (delay + duration) * 1000 + 500);
+      }
+    }
+
+    async function fetchBalance() {
+      messageBox.textContent = '';
+      messageBox.classList.remove('explode');
+      errorBox.textContent = '';
+
+      try {
+        const res = await fetch('/api/balance', {
+          method: 'GET',
+          credentials: 'include'
+        });
+
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          errorBox.textContent = data.error || 'Failed to fetch balance.';
+          return;
+        }
+
+        const data = await res.json();
+        const balance = data.balance;
+
+        messageBox.innerHTML = 'Your balance is: <span class="amount">₹ ' + balance.toLocaleString() + '</span>';
+        void messageBox.offsetWidth;
+        messageBox.classList.add('explode');
+        createConfettiBurst();
+      } catch (err) {
+        errorBox.textContent = 'Network error while fetching balance.';
+      }
+    }
+
+    checkBtn.addEventListener('click', fetchBalance);
+  </script>
+</body>
+</html>
+
